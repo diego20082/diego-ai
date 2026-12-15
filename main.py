@@ -55,7 +55,7 @@ from groq import Groq
 
 GROQ_API_KEY = st.secrets.get("GROQ_API_KEY", "")
 
-def llamar_groq(mensajes, modelo="llama-3.3-70b-versatile"):
+def llamar_groq(mensajes, modelo="llama-3.1-8b-instant"):
     if not GROQ_API_KEY:
         raise Exception("Falta configurar GROQ_API_KEY en los Secrets de Streamlit Cloud.")
     client = Groq(api_key=GROQ_API_KEY)
