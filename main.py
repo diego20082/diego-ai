@@ -51,16 +51,19 @@ SYSTEM_PROMPT = (
     "- Responde siempre en español de forma clara y directa."
 )
 
+from groq import Groq
+
 GROQ_API_KEY = st.secrets.get("GROQ_API_KEY", "")
-GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 
 def llamar_groq(mensajes, modelo="llama-3.3-70b-versatile"):
     if not GROQ_API_KEY:
         raise Exception("Falta configurar GROQ_API_KEY en los Secrets de Streamlit Cloud.")
-    headers = {"Authorization": f"Bearer {GROQ_API_KEY}", "Content-Type": "application/json"}
-    resp = requests.post(GROQ_URL, headers=headers, json={"model": modelo, "messages": mensajes}, timeout=60)
-    resp.raise_for_status()
-    return resp.json()["choices"][0]["message"]["content"]
+    client = Groq(api_key=GROQ_API_KEY)
+    resp = client.chat.completions.create(
+        model=modelo,
+        messages=mensajes
+    )
+    return resp.choices[0].message.content
 
 def extraer_texto_archivo(archivo):
     if archivo.name.lower().endswith(".txt"):
