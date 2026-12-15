@@ -58,10 +58,16 @@ GROQ_API_KEY = st.secrets.get("GROQ_API_KEY", "")
 def obtener_modelo_groq(client):
     modelos = client.models.list().data
     ids = [m.id for m in modelos if getattr(m, "id", None)]
-    for preferido in ids:
-        if any(x in preferido.lower() for x in ["llama", "qwen", "gemma"]):
+    candidatos = [
+        m for m in ids
+        if "guard" not in m.lower()
+        and "whisper" not in m.lower()
+        and "embed" not in m.lower()
+    ]
+    for preferido in candidatos:
+        if "llama-3.3" in preferido.lower() or "llama-3.1" in preferido.lower() or "qwen" in preferido.lower():
             return preferido
-    return ids[0]
+    return candidatos[0]
 
 def llamar_groq(mensajes, modelo=None):
     if not GROQ_API_KEY:
